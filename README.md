@@ -149,7 +149,7 @@ HeyJournal grew out of [Metro Family Hub](https://github.com/mile357/FamilyCoord
 
 It was developed through deliberate human–AI pair-architecting — designing invariants and failure modes up front before writing code — paired with lightweight **Compound Engineering**:
 
-- Design and architecture standards live openly in [`AGENTS.md`](AGENTS.md) and [`WORKING_WITH_JOSH.md`](WORKING_WITH_JOSH.md).
+- Project-specific rules live in [`AGENTS.md`](AGENTS.md), built on the shared **[SoftwarePrinter](https://github.com/mile357/SoftwarePrinter)** design and engineering system.
 - Non-obvious engineering invariants (dual-engine crypto parity, CSP-safe `blob:` exports, lock-free PBKDF2, 3-way multi-device metadata merging, and asset cache-busting) are documented in [`docs/solutions/`](docs/solutions/README.md) so regressions don't creep back in.
 - Everything is verified by a zero-dependency `unittest` suite covering official NIST SP 800-38D AES-GCM / PBKDF2 test vectors, backend auth/concurrency/backup flows, quiz schema validation, and frontend contracts.
 
