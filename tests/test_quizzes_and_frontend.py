@@ -102,6 +102,23 @@ class TestQuizLibraryAndScoringEngine(unittest.TestCase):
             self.assertIn("severityBands", scoring)
             self.assertGreater(len(scoring["severityBands"]), 0)
 
+            if "refreshIntervalDays" in quiz and quiz["refreshIntervalDays"] is not None:
+                self.assertIsInstance(
+                    quiz["refreshIntervalDays"],
+                    int,
+                    f"refreshIntervalDays must be an int in {qf}",
+                )
+                self.assertNotIsInstance(
+                    quiz["refreshIntervalDays"],
+                    bool,
+                    f"refreshIntervalDays must not be a bool in {qf}",
+                )
+                self.assertGreater(
+                    quiz["refreshIntervalDays"],
+                    0,
+                    f"refreshIntervalDays must be positive in {qf}",
+                )
+
     def test_quiz_scoring_engine_math_across_all_modes(self):
         quizzes_by_id = {}
         for qf in glob.glob(os.path.join(QUIZZES_DIR, "*.json")):
@@ -306,6 +323,105 @@ class TestQuizLibraryAndScoringEngine(unittest.TestCase):
         out = json.loads(run_es_module(js))
         self.assertEqual(out["gapLow"]["label"], "Minimal")
         self.assertEqual(out["gapHigh"]["label"], "Mild")
+
+    def test_quiz_refresh_schedule_and_due_logic(self):
+        js = """
+        import {
+          formatRefreshInterval,
+          formatRelativeDaysShort,
+          getQuizRefreshStatus,
+        } from "./public/quiz-engine.js";
+
+        const now = new Date(2026, 4, 15, 8, 30, 0); // May 15, 2026 08:30 local
+        const biweekly = { id: "phq-9", refreshIntervalDays: 14 };
+        const unscheduled = { id: "mdq" };
+
+        // 1. Never taken with schedule -> due
+        const neverTaken = getQuizRefreshStatus(biweekly, null, now);
+        // 2. Taken earlier today -> not due, 0d ago, 14 days until due
+        const takenToday = getQuizRefreshStatus(biweekly, new Date(2026, 4, 15, 7, 0, 0).toISOString(), now);
+        // 3. Taken 13 calendar days ago -> not due yet, 1 day left
+        const taken13 = getQuizRefreshStatus(biweekly, new Date(2026, 4, 2, 22, 0, 0).toISOString(), now);
+        // 4. Taken 14 calendar days ago late at night (13.4d in ms, 14 calendar days) -> due!
+        const taken14 = getQuizRefreshStatus(biweekly, new Date(2026, 4, 1, 22, 0, 0).toISOString(), now);
+        // 5. Overdue (40 days ago) -> due, "1mo ago"
+        const overdue = getQuizRefreshStatus(biweekly, new Date(2026, 3, 5, 12, 0, 0).toISOString(), now);
+        // 6. Unscheduled quiz -> never due, still tracks lastTakenShort
+        const noSchedNever = getQuizRefreshStatus(unscheduled, null, now);
+        const noSchedOld = getQuizRefreshStatus(unscheduled, new Date(2026, 3, 1, 12, 0, 0).toISOString(), now);
+        // 7. Future-dated entry -> not due, clamped to 0 days
+        const futureEntry = getQuizRefreshStatus(biweekly, new Date(2026, 4, 20, 12, 0, 0).toISOString(), now);
+        // 8. Malformed ISO timestamp -> treated as never taken
+        const badTs = getQuizRefreshStatus(biweekly, "not-a-date", now);
+
+        const labels = {
+          d1: formatRefreshInterval(1),
+          d7: formatRefreshInterval(7),
+          d14: formatRefreshInterval(14),
+          d21: formatRefreshInterval(21),
+          d30: formatRefreshInterval(30),
+          d90: formatRefreshInterval(90),
+          d365: formatRefreshInterval(365),
+          d0: formatRefreshInterval(0),
+          rel0: formatRelativeDaysShort(0),
+          rel7: formatRelativeDaysShort(7),
+          rel30: formatRelativeDaysShort(30),
+          rel365: formatRelativeDaysShort(365),
+        };
+
+        const out = JSON.stringify({
+          neverTaken, takenToday, taken13, taken14, overdue,
+          noSchedNever, noSchedOld, futureEntry, badTs, labels
+        });
+        if (typeof print === "function") print(out); else console.log(out);
+        """
+        out = json.loads(run_es_module(js))
+
+        self.assertTrue(out["neverTaken"]["hasSchedule"])
+        self.assertTrue(out["neverTaken"]["isDue"])
+        self.assertIsNone(out["neverTaken"]["daysSince"])
+        self.assertEqual(out["neverTaken"]["intervalLabel"], "Every 2 weeks")
+
+        self.assertFalse(out["takenToday"]["isDue"])
+        self.assertEqual(out["takenToday"]["daysSince"], 0)
+        self.assertEqual(out["takenToday"]["lastTakenShort"], "today")
+        self.assertEqual(out["takenToday"]["daysUntilDue"], 14)
+
+        self.assertFalse(out["taken13"]["isDue"])
+        self.assertEqual(out["taken13"]["daysSince"], 13)
+        self.assertEqual(out["taken13"]["daysUntilDue"], 1)
+
+        self.assertTrue(out["taken14"]["isDue"])
+        self.assertEqual(out["taken14"]["daysSince"], 14)
+        self.assertEqual(out["taken14"]["daysUntilDue"], 0)
+        self.assertEqual(out["taken14"]["lastTakenShort"], "14d ago")
+
+        self.assertTrue(out["overdue"]["isDue"])
+        self.assertEqual(out["overdue"]["lastTakenShort"], "1mo ago")
+
+        self.assertFalse(out["noSchedNever"]["hasSchedule"])
+        self.assertFalse(out["noSchedNever"]["isDue"])
+        self.assertFalse(out["noSchedOld"]["isDue"])
+        self.assertEqual(out["noSchedOld"]["lastTakenShort"], "1mo ago")
+
+        self.assertFalse(out["futureEntry"]["isDue"])
+        self.assertEqual(out["futureEntry"]["daysSince"], 0)
+
+        self.assertTrue(out["badTs"]["isDue"])
+        self.assertIsNone(out["badTs"]["lastTakenIso"])
+
+        self.assertEqual(out["labels"]["d1"], "Daily")
+        self.assertEqual(out["labels"]["d7"], "Weekly")
+        self.assertEqual(out["labels"]["d14"], "Every 2 weeks")
+        self.assertEqual(out["labels"]["d21"], "Every 3 weeks")
+        self.assertEqual(out["labels"]["d30"], "Monthly")
+        self.assertEqual(out["labels"]["d90"], "Every 3 months")
+        self.assertEqual(out["labels"]["d365"], "Yearly")
+        self.assertEqual(out["labels"]["d0"], "")
+        self.assertEqual(out["labels"]["rel0"], "today")
+        self.assertEqual(out["labels"]["rel7"], "7d ago")
+        self.assertEqual(out["labels"]["rel30"], "1mo ago")
+        self.assertEqual(out["labels"]["rel365"], "1y ago")
 
 
 class TestFrontendSyntaxAndContracts(unittest.TestCase):

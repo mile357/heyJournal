@@ -26,7 +26,7 @@
       var link = document.createElement("link");
       link.id = "activeThemeStylesheet";
       link.rel = "stylesheet";
-      link.href = cached.stylesheetUrl + "?v=8";
+      link.href = cached.stylesheetUrl + "?v=9";
       document.head.appendChild(link);
     }
   } catch (e) {}

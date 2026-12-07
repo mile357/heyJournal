@@ -1,21 +1,21 @@
 /* heyJo Service Worker — Caches static shell only, NEVER caches /api/ responses */
-const CACHE_NAME = "heyjournal-v8";
+const CACHE_NAME = "heyjournal-v9";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
-  "/styles.css?v=8",
-  "/theme-boot.js?v=8",
-  "/app.js?v=8",
-  "/crypto.js?v=8",
-  "/quiz-engine.js?v=8",
-  "/charts.js?v=8",
-  "/theme-engine.js?v=8",
-  "/export.js?v=8",
-  "/print-summary.js?v=8",
-  "/icon.svg?v=8",
-  "/icon-192.png?v=8",
-  "/icon-512.png?v=8",
-  "/manifest.json?v=8"
+  "/styles.css?v=9",
+  "/theme-boot.js?v=9",
+  "/app.js?v=9",
+  "/crypto.js?v=9",
+  "/quiz-engine.js?v=9",
+  "/charts.js?v=9",
+  "/theme-engine.js?v=9",
+  "/export.js?v=9",
+  "/print-summary.js?v=9",
+  "/icon.svg?v=9",
+  "/icon-192.png?v=9",
+  "/icon-512.png?v=9",
+  "/manifest.json?v=9"
 ];
 
 self.addEventListener("install", (event) => {

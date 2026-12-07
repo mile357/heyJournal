@@ -6,6 +6,7 @@
   "shortDescription": "CDC-recommended 3-item scale tracking weekly pain intensity, enjoyment of life, and general activity interference.",
   "timeframe": "Thinking about your pain during the past week, select the number from 0 to 10 that best describes your experience:",
   "estimatedMinutes": 1,
+  "refreshIntervalDays": 7,
   "resourceUrl": "https://pubmed.ncbi.nlm.nih.gov/19418100/",
   "resourceLabel": "PubMed PEG Scale Validation",
   "citation": "Krebs EE, Lorenz KA, Bair MJ, et al. J Gen Intern Med. 2009;24(6):733-738.",

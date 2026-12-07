@@ -17,6 +17,7 @@ No core application files need to be edited to add a new quiz.
   "shortDescription": "Brief 1-line description shown in the Metrics Library.",
   "timeframe": "Prompt shown above questions (e.g. Over the last 2 weeks...)",
   "estimatedMinutes": 2,
+  "refreshIntervalDays": 14,
   "resourceUrl": "https://example.org/clinical-reference",
   "resourceLabel": "Clinical Reference Label",
   "citation": "Author et al., Journal, Year.",
@@ -60,7 +61,8 @@ No core application files need to be edited to add a new quiz.
 }
 ```
 
-### Supported Scoring Fields
+### Supported Scoring & Scheduling Fields
+- **`refreshIntervalDays`** *(optional, positive integer)*: Recommended repeat-administration interval in days for longitudinal symptom/well-being tracking (e.g., `7` for weekly, `14` for every 2 weeks, `30` for monthly, `90` for quarterly, `365` for yearly). When pinned to the **Input** tab, quizzes with a `refreshIntervalDays` gently highlight once they have never been taken or at least `refreshIntervalDays` local calendar days have elapsed since the most recent logged result. Omit for one-time screeners or trait measures without a general repeat schedule.
 - **`scoring.method`**:
   - `"sum"` *(default)*: Sums all answered question values (applying per-question `reverse: true` as `maxOptionValue + minOptionValue - value`, then multiplying by `scoring.multiplier`, default `1`). Questions with `excludeFromTotal: true` are recorded for clinical context without adding to the primary numeric score.
   - `"mean"`: Computes the arithmetic mean of answered non-excluded items (applying `reverse: true` and optional `multiplier`). Used by scales like PEG (`0–10`), BRS (`1–5`), FSS (`1–7`), and CBI (`0–100%`).

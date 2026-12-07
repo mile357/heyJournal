@@ -467,6 +467,26 @@ a {
   color: var(--text-primary);
 }
 
+.metro-btn.quiz-due {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.metro-btn.quiz-due:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  border-color: var(--accent);
+}
+
+.due-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-circle);
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
 .metro-btn.danger {
   border-color: var(--danger-color);
   color: var(--danger-text);
@@ -743,11 +763,27 @@ a {
   flex-shrink: 0;
 }
 
+.quick-metric-unit.is-due {
+  color: var(--accent-text, var(--accent));
+  font-weight: 600;
+}
+
+.quick-metric-card .metro-btn.compact {
+  min-height: 36px;
+}
+
 .quick-metric-input {
   min-height: 36px;
   padding: 6px 10px;
   font-size: 15px;
   font-variant-numeric: tabular-nums;
+}
+
+@media (pointer: coarse) {
+  .quick-metric-card .metro-btn.compact,
+  .quick-metric-input {
+    min-height: 44px;
+  }
 }
 
 .attached-bar {

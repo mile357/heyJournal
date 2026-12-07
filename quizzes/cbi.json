@@ -6,6 +6,7 @@
   "shortDescription": "13-item public-domain inventory measuring Personal Burnout and Work-Related Burnout on a 0–100% scale.",
   "timeframe": "Think about your recent day-to-day energy and work experience:",
   "estimatedMinutes": 3,
+  "refreshIntervalDays": 90,
   "resourceUrl": "https://pubmed.ncbi.nlm.nih.gov/16030306/",
   "resourceLabel": "PubMed CBI Validation",
   "citation": "Kristensen TS, Borritz M, Villadsen E, Christensen KB. Work & Stress. 2005;19(3):192-207.",

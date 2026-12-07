@@ -6,6 +6,7 @@
   "shortDescription": "10-item WHO screening tool for tracking alcohol consumption patterns and risk over time.",
   "timeframe": "Think about your alcohol use during the past year (1 WHO standard drink = 10 g pure alcohol; 1 US standard drink ≈ 14 g ≈ 12 oz 5% beer, 5 oz wine, or 1.5 oz spirits):",
   "estimatedMinutes": 2,
+  "refreshIntervalDays": 365,
   "resourceUrl": "https://www.who.int/publications/i/item/WHO-MSD-MSB-01.6a",
   "resourceLabel": "WHO AUDIT Manual",
   "citation": "Babor TF, Higgins-Biddle JC, Saunders JB, Monteiro MG. World Health Organization, 2001.",

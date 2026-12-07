@@ -6,6 +6,7 @@
   "shortDescription": "9-item clinical scale assessing how fatigue impacts physical functioning, motivation, and daily life.",
   "timeframe": "During the past week, indicate how much you agree with each statement (1 = Strongly disagree, 7 = Strongly agree):",
   "estimatedMinutes": 2,
+  "refreshIntervalDays": 14,
   "resourceUrl": "https://pubmed.ncbi.nlm.nih.gov/2803071/",
   "resourceLabel": "PubMed FSS Study",
   "citation": "Krupp LB, LaRocca NG, Muir-Nash J, Steinberg AD. Arch Neurol. 1989;46(10):1121-1123.",

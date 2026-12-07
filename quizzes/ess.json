@@ -6,6 +6,7 @@
   "shortDescription": "8-item standard measure of general daytime sleepiness across everyday situations.",
   "timeframe": "In recent times, how likely are you to doze off or fall asleep in the following situations (not just feeling tired)?",
   "estimatedMinutes": 2,
+  "refreshIntervalDays": 30,
   "resourceUrl": "https://epworthsleepinessscale.com/about-the-ess/",
   "resourceLabel": "Epworth Sleepiness Scale",
   "citation": "Johns MW. Sleep. 1991;14(6):540-545.",

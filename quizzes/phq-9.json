@@ -6,6 +6,7 @@
   "shortDescription": "9-item validated depression severity scale widely used to monitor mood changes over time.",
   "timeframe": "Over the last 2 weeks, how often have you been bothered by any of the following problems?",
   "estimatedMinutes": 2,
+  "refreshIntervalDays": 14,
   "resourceUrl": "https://www.apa.org/depression-guideline/patient-health-questionnaire.pdf",
   "resourceLabel": "APA PHQ-9 Guide",
   "citation": "Kroenke K, Spitzer RL, Williams JB. J Gen Intern Med. 2001;16(9):606-613.",

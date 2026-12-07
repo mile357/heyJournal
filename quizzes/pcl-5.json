@@ -6,6 +6,7 @@
   "shortDescription": "20-item VA National Center for PTSD self-report scale tracking DSM-5 trauma symptoms.",
   "timeframe": "Keeping a specific very stressful or traumatic experience in mind, how much were you bothered by each problem in the past month?",
   "estimatedMinutes": 5,
+  "refreshIntervalDays": 30,
   "resourceUrl": "https://www.ptsd.va.gov/professional/assessment/adult-sr/ptsd-checklist.asp",
   "resourceLabel": "VA National Center for PTSD",
   "citation": "Weathers FW, Litz BT, Keane TM, Palmieri PA, Marx BP, Schnurr PP. National Center for PTSD, 2013.",

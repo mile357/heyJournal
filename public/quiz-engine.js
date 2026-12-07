@@ -316,3 +316,73 @@ export function formatScoreValue(score, unit = "pts") {
   if (unit === "%") return `${rounded}%`;
   return unit ? `${rounded} ${unit}` : rounded;
 }
+
+export function formatRefreshInterval(days) {
+  if (typeof days !== "number" || !Number.isFinite(days) || days <= 0) return "";
+  const d = Math.round(days);
+  if (d === 1) return "Daily";
+  if (d === 7) return "Weekly";
+  if (d === 14) return "Every 2 weeks";
+  if (d === 30) return "Monthly";
+  if (d === 90) return "Every 3 months";
+  if (d === 180) return "Every 6 months";
+  if (d === 365) return "Yearly";
+  if (d % 7 === 0 && d < 60) return `Every ${d / 7} weeks`;
+  return `Every ${d} days`;
+}
+
+export function formatRelativeDaysShort(days) {
+  if (typeof days !== "number" || !Number.isFinite(days)) return "";
+  const d = Math.max(0, Math.round(days));
+  if (d === 0) return "today";
+  if (d < 30) return `${d}d ago`;
+  if (d < 365) return `${Math.floor(d / 30)}mo ago`;
+  return `${Math.floor(d / 365)}y ago`;
+}
+
+/**
+ * Evaluates whether a longitudinal quiz is due to be retaken based on its optional
+ * `refreshIntervalDays` and the user's most recent logged timestamp (local calendar days).
+ */
+export function getQuizRefreshStatus(quiz, lastTakenIso, now = new Date()) {
+  const rawInterval = quiz && typeof quiz.refreshIntervalDays === "number" ? quiz.refreshIntervalDays : null;
+  const intervalDays =
+    rawInterval !== null && Number.isFinite(rawInterval) && rawInterval > 0 ? Math.round(rawInterval) : null;
+  const hasSchedule = intervalDays !== null;
+
+  const nowDate = now instanceof Date && !Number.isNaN(now.getTime()) ? now : new Date();
+  let lastDate = null;
+  if (lastTakenIso) {
+    const parsed = new Date(lastTakenIso);
+    if (!Number.isNaN(parsed.getTime())) {
+      lastDate = parsed;
+    }
+  }
+
+  let rawDaysSince = null;
+  let daysSince = null;
+  if (lastDate) {
+    const todayMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate());
+    const takenMidnight = new Date(lastDate.getFullYear(), lastDate.getMonth(), lastDate.getDate());
+    rawDaysSince = Math.round((todayMidnight - takenMidnight) / 86400000);
+    daysSince = Math.max(0, rawDaysSince);
+  }
+
+  const isDue = Boolean(hasSchedule && (rawDaysSince === null || rawDaysSince >= intervalDays));
+  const daysUntilDue = hasSchedule
+    ? rawDaysSince === null
+      ? 0
+      : Math.max(0, intervalDays - daysSince)
+    : null;
+
+  return {
+    hasSchedule,
+    intervalDays,
+    intervalLabel: hasSchedule ? formatRefreshInterval(intervalDays) : "",
+    lastTakenIso: lastDate ? String(lastTakenIso) : null,
+    daysSince,
+    lastTakenShort: daysSince !== null ? formatRelativeDaysShort(daysSince) : "",
+    isDue,
+    daysUntilDue,
+  };
+}

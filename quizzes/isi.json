@@ -6,6 +6,7 @@
   "shortDescription": "7-item validated clinical assessment of nighttime and daytime insomnia severity.",
   "timeframe": "Rate the current (last 2 weeks) severity of your sleep problems:",
   "estimatedMinutes": 2,
+  "refreshIntervalDays": 14,
   "resourceUrl": "https://www.ons.org/sites/default/files/InsomniaSeverityIndex_ISI.pdf",
   "resourceLabel": "ISI Clinical Reference",
   "citation": "Bastien CH, Vallières A, Morin CM. Sleep Med. 2001;2(4):297-307.",

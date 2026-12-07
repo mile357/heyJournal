@@ -6,6 +6,7 @@
   "shortDescription": "7-item clinical screening and longitudinal tracking tool for generalized anxiety symptoms.",
   "timeframe": "Over the last 2 weeks, how often have you been bothered by the following problems?",
   "estimatedMinutes": 2,
+  "refreshIntervalDays": 14,
   "resourceUrl": "https://adaa.org/sites/default/files/GAD-7_Anxiety-updated_0.pdf",
   "resourceLabel": "ADAA GAD-7 Reference",
   "citation": "Spitzer RL, Kroenke K, Williams JB, Löwe B. Arch Intern Med. 2006;166(10):1092-1097.",

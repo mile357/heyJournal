@@ -6,6 +6,7 @@
   "shortDescription": "18-item self-report scale measuring distress across six OCD symptom dimensions.",
   "timeframe": "The following statements refer to experiences that many people have in their everyday lives. Rate how much each experience has distressed or bothered you during the past month.",
   "estimatedMinutes": 4,
+  "refreshIntervalDays": 30,
   "resourceUrl": "https://www.apa.org/pi/about/publications/caregivers/practice-settings/assessment/tools/oci-r",
   "resourceLabel": "OCI-R Overview",
   "citation": "Foa EB, Huppert JD, Leiberg S, et al. Psychol Assess. 2002;14(4):485-496; Abramovitch A, et al. J Obsessive Compuls Relat Disord. 2020;27:100557.",

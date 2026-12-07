@@ -6,6 +6,7 @@
   "shortDescription": "8-item DSM-5 validated scale measuring past-week physical symptom burden (GI, pain, headaches, fatigue, sleep).",
   "timeframe": "During the past 7 days, how much have you been bothered by any of the following problems?",
   "estimatedMinutes": 2,
+  "refreshIntervalDays": 7,
   "resourceUrl": "https://pubmed.ncbi.nlm.nih.gov/24276929/",
   "resourceLabel": "JAMA Internal Medicine SSS-8",
   "citation": "Gierk B, Kohlmann S, Kroenke K, et al. JAMA Intern Med. 2014;174(3):399-407.",

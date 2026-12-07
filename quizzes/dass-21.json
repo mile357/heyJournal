@@ -6,6 +6,7 @@
   "shortDescription": "21-item tri-dimensional self-report scale tracking Depression, Anxiety, and Stress separately.",
   "timeframe": "Please read each statement and indicate how much the statement applied to you over the past week:",
   "estimatedMinutes": 4,
+  "refreshIntervalDays": 7,
   "resourceUrl": "https://www2.psy.unsw.edu.au/dass/",
   "resourceLabel": "UNSW DASS Reference",
   "citation": "Lovibond SH, Lovibond PF. Psychology Foundation of Australia, 1995.",

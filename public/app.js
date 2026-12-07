@@ -19,10 +19,17 @@ import {
   normalizeRecoveryKey,
   unwrapDek,
   wrapDek,
-} from "./crypto.js?v=8";
+} from "./crypto.js?v=9";
 
-import { findSeverityBand, formatScoreValue, getQuestionOptions, scoreQuiz } from "./quiz-engine.js?v=8";
-import { computeSeriesStats, filterPointsByRange, renderMetricChart } from "./charts.js?v=8";
+import {
+  findSeverityBand,
+  formatRefreshInterval,
+  formatScoreValue,
+  getQuestionOptions,
+  getQuizRefreshStatus,
+  scoreQuiz,
+} from "./quiz-engine.js?v=9";
+import { computeSeriesStats, filterPointsByRange, renderMetricChart } from "./charts.js?v=9";
 import {
   ASSET_VERSION,
   ThemeRegistry,
@@ -33,13 +40,13 @@ import {
   getEffectiveThemeMode,
   getThemeAccents,
   sanitizeColor,
-} from "./theme-engine.js?v=8";
+} from "./theme-engine.js?v=9";
 import {
   downloadDecryptedCsv,
   downloadDecryptedJson,
   openPrintableClinicianSummary,
   openPrintableRecoverySheet,
-} from "./export.js?v=8";
+} from "./export.js?v=9";
 
 const SESSION_DEK_KEY = "heyjournal_session_dek_v1";
 const STAY_UNLOCKED_PREF_KEY = "heyjournal_stay_unlocked_pref_v1";
@@ -91,6 +98,7 @@ const state = {
   syncingVault: false,
   lastVaultSyncMs: 0,
   lastActivityMs: Date.now(),
+  lastInputRenderDateKey: "",
 
   // Input draft state (preserved across tab switches)
   draft: createFreshDraft(),
@@ -1270,11 +1278,16 @@ async function syncVaultInBackground({ manual = false } = {}) {
         const cnt = state.entries.length;
         subtitle.textContent = `${cnt} ${cnt === 1 ? "entry" : "entries"} · encrypted`;
       }
-      // Preserve active Input draft uninterrupted; refresh Input only if untouched, and always refresh Review/Report/Metrics
-      if (
-        state.activeTab !== "input" ||
-        (manual && !hasUnsavedDraft(state.draft) && !state.draft.showPicker && !state.draft.showTimestampEditor)
-      ) {
+      // Preserve active Input draft/focus uninterrupted; refresh Input if clean & idle, and always refresh Review/Report/Metrics
+      const activeEl = document.activeElement;
+      const inputFocused = Boolean(activeEl && activeEl.matches && activeEl.matches("input, textarea, select"));
+      const canRefreshInput =
+        !hasUnsavedDraft(state.draft) &&
+        !state.draft.showPicker &&
+        !state.draft.showTimestampEditor &&
+        !state.modalState &&
+        (manual || !inputFocused);
+      if (state.activeTab !== "input" || canRefreshInput) {
         renderActiveTab();
       }
       if (manual) showToast("Vault synced");
@@ -1353,13 +1366,36 @@ function renderActiveTab() {
   else if (state.activeTab === "report") renderReportTab(stage);
 }
 
+function buildLastTakenByQuizMap(entries) {
+  const latestMs = new Map();
+  const latestIso = new Map();
+  for (const entry of entries || []) {
+    const qrs = entry && entry.data && Array.isArray(entry.data.quizResults) ? entry.data.quizResults : [];
+    if (qrs.length === 0) continue;
+    const ts = (entry.data && entry.data.timestamp) || entry.createdAt || "";
+    const ms = Date.parse(ts);
+    if (!Number.isFinite(ms)) continue;
+    for (const qr of qrs) {
+      if (!qr || !qr.quizId) continue;
+      const prev = latestMs.get(qr.quizId);
+      if (prev === undefined || ms > prev) {
+        latestMs.set(qr.quizId, ms);
+        latestIso.set(qr.quizId, ts);
+      }
+    }
+  }
+  return latestIso;
+}
+
 // ============================================================================
 // TAB 1: INPUT (JOURNAL + PINNED METRICS + AD-HOC METRIC/QUIZ ATTACHMENT)
 // ============================================================================
 function renderInputTab(stage) {
   const d = state.draft;
+  const now = new Date();
+  state.lastInputRenderDateKey = localDateKeyFromIso(now.toISOString());
   if (!d.editingEntryId && !d.timestampManuallyEdited) {
-    d.timestampLocal = toLocalDateTimeInputValue(new Date());
+    d.timestampLocal = toLocalDateTimeInputValue(now);
   }
 
   const pinnedNumerics = state.vaultMeta.metrics.filter((m) => m.pinned);
@@ -1368,6 +1404,7 @@ function renderInputTab(stage) {
     .filter(Boolean);
 
   const attachedQuizById = new Map(d.quizResults.map((qr) => [qr.quizId, qr]));
+  const lastTakenByQuiz = pinnedQuizzes.length > 0 ? buildLastTakenByQuizMap(state.entries) : new Map();
 
   const pinnedSectionHtml =
     pinnedNumerics.length > 0 || pinnedQuizzes.length > 0
@@ -1394,19 +1431,45 @@ function renderInputTab(stage) {
             ${pinnedQuizzes
               .map((q) => {
                 const done = attachedQuizById.get(q.id);
+                const refresh = getQuizRefreshStatus(q, lastTakenByQuiz.get(q.id) || null, now);
+                const isDue = !done && refresh.isDue;
+
+                let metaText = `${q.questions.length}q · ${q.estimatedMinutes || 2}m`;
+                if (isDue) {
+                  metaText = refresh.lastTakenShort ? `due · ${refresh.lastTakenShort}` : "due";
+                } else if (!done && refresh.lastTakenShort) {
+                  metaText = refresh.lastTakenShort;
+                }
+
+                const lastPhrase =
+                  refresh.daysSince === 0 ? "today" : refresh.daysSince === 1 ? "yesterday" : `${refresh.daysSince} days ago`;
+                let tooltip = `${q.name} · ${q.questions.length} items (~${q.estimatedMinutes || 2} min)`;
+                if (done) {
+                  tooltip = `${q.name} attached to this entry · Click to review or update`;
+                } else if (isDue) {
+                  tooltip = refresh.lastTakenShort
+                    ? `Time to retake ${q.name} · Last taken ${lastPhrase} (recommended ${refresh.intervalLabel.toLowerCase()})`
+                    : `Time to take ${q.name} · Recommended ${refresh.intervalLabel.toLowerCase()} · Not taken yet`;
+                } else if (refresh.hasSchedule && refresh.lastTakenShort) {
+                  const dueUnit = refresh.daysUntilDue === 1 ? "day" : "days";
+                  tooltip = `Last taken ${lastPhrase} · Next due in ${refresh.daysUntilDue} ${dueUnit} (${refresh.intervalLabel.toLowerCase()})`;
+                } else if (refresh.lastTakenShort) {
+                  tooltip = `Last taken ${lastPhrase} · ${q.questions.length} items (~${q.estimatedMinutes || 2} min)`;
+                }
+
                 return `
-                  <div class="quick-metric-card">
+                  <div class="quick-metric-card" title="${escapeHtml(tooltip)}">
                     <div class="quick-metric-head">
                       <span class="quick-metric-name">${escapeHtml(q.name)}</span>
-                      <span class="quick-metric-unit">${q.questions.length}q · ${escapeHtml(String(q.estimatedMinutes || 2))}m</span>
+                      <span class="quick-metric-unit${isDue ? " is-due" : ""}">${escapeHtml(metaText)}</span>
                     </div>
                     ${
                       done
-                        ? `<button type="button" class="metro-btn accent compact" data-launch-quiz="${escapeHtml(q.id)}">
+                        ? `<button type="button" class="metro-btn accent compact" data-launch-quiz="${escapeHtml(q.id)}" title="${escapeHtml(tooltip)}">
                              ${escapeHtml(formatScoreValue(done.score, done.unit))}${done.band ? ` · ${escapeHtml(done.band.label)}` : ""}
                            </button>`
-                        : `<button type="button" class="metro-btn subtle compact" data-launch-quiz="${escapeHtml(q.id)}">
-                             take ${escapeHtml(q.name)}
+                        : `<button type="button" class="metro-btn ${isDue ? "quiz-due" : "subtle"} compact" data-launch-quiz="${escapeHtml(q.id)}" title="${escapeHtml(tooltip)}" aria-label="${escapeHtml(isDue ? `Take ${q.name} (due for retake)` : `Take ${q.name}`)}">
+                             ${isDue ? `<span class="due-dot" aria-hidden="true"></span>` : ""}take ${escapeHtml(q.name)}
                            </button>`
                     }
                   </div>
@@ -2086,6 +2149,7 @@ function renderMetricsTab(stage) {
                 <span>${q.questions.length} items</span>
                 <span>~${escapeHtml(String(q.estimatedMinutes || 2))} min</span>
                 <span>range ${escapeHtml(String(scoring.min ?? 0))}–${escapeHtml(String(scoring.max ?? "?"))} ${escapeHtml(scoring.unit || "")}</span>
+                ${q.refreshIntervalDays ? `<span>${escapeHtml(formatRefreshInterval(q.refreshIntervalDays).toLowerCase())}</span>` : ""}
                 ${cnt > 0 ? `<span><strong>${cnt} logged</strong></span>` : ""}
               </div>
             </div>
@@ -4182,12 +4246,26 @@ function wireGlobalEvents() {
   }
   setInterval(checkAutoLock, 15000);
 
-  // On tab wake / return: enforce auto-lock immediately, or quietly sync newer entries from other devices
+  // On tab wake / return: enforce auto-lock immediately, refresh due status on day rollover, or sync newer entries
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") return;
     checkAutoLock();
-    if (state.authStatus.authenticated && state.dekBytes && Date.now() - state.lastVaultSyncMs >= 60000) {
+    if (!state.authStatus.authenticated || !state.dekBytes) return;
+    if (Date.now() - state.lastVaultSyncMs >= 60000) {
       syncVaultInBackground({ manual: false });
+      return;
+    }
+    const todayKey = localDateKeyFromIso(new Date().toISOString());
+    if (
+      state.activeTab === "input" &&
+      state.lastInputRenderDateKey &&
+      todayKey !== state.lastInputRenderDateKey &&
+      !hasUnsavedDraft(state.draft) &&
+      !state.draft.showPicker &&
+      !state.draft.showTimestampEditor &&
+      !state.modalState
+    ) {
+      renderActiveTab();
     }
   });
 

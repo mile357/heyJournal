@@ -6,6 +6,7 @@
   "shortDescription": "5-item World Health Organization measure of positive mental well-being (higher is better).",
   "timeframe": "Over the last two weeks, how often have you felt the following:",
   "estimatedMinutes": 1,
+  "refreshIntervalDays": 14,
   "resourceUrl": "https://www.who.int/publications/m/item/WHO-UCN-MSD-MHE-2024.01",
   "resourceLabel": "WHO-5 Reference",
   "citation": "Topp CW, Østergaard SD, Søndergaard S, Bech P. Psychother Psychosom. 2015;84(3):167-176.",

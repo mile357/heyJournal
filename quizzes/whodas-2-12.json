@@ -6,6 +6,7 @@
   "shortDescription": "WHO 12-item assessment of day-to-day health, mobility, self-care, cognition, and participation.",
   "timeframe": "In the past 30 days, how much difficulty did you have in:",
   "estimatedMinutes": 3,
+  "refreshIntervalDays": 30,
   "resourceUrl": "https://www.who.int/standards/classifications/international-classification-of-functioning-disability-and-health/who-disability-assessment-schedule",
   "resourceLabel": "WHO WHODAS 2.0",
   "citation": "Üstün TB, Kostanjsek N, Chatterji S, Rehm J. World Health Organization, 2010.",
